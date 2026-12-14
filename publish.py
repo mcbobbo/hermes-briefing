@@ -11,6 +11,7 @@ Requires: git (with credential store for github.com configured), ffmpeg on PATH.
 """
 import argparse
 import datetime
+import os
 import pathlib
 import shutil
 import subprocess
@@ -23,8 +24,23 @@ PAGES_BASE = "https://mcbobbo.github.io/hermes-briefing"
 MAX_AUDIOS_KEPT = 60
 
 
-def run(cmd, check=True):
-    p = subprocess.run(cmd, capture_output=True, text=True)
+# Headless git hardening: this box's default credential helper chain (GCM)
+# hangs without a TTY. Clear it, use the token store directly, never prompt.
+GIT_HELPER_ARGS = [
+    "-c", "credential.helper=",
+    "-c", "credential.helper=store --file=C:/Users/mcbob/AppData/Local/hermes/git-credentials",
+]
+
+
+def run(cmd, check=True, timeout=180):
+    env = dict(os.environ)
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    if cmd and str(cmd[0]).lower().startswith("git"):
+        cmd = [cmd[0]] + GIT_HELPER_ARGS + list(cmd[1:])
+    try:
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
+    except subprocess.TimeoutExpired:
+        raise RuntimeError("command timed out after %ss: %s" % (timeout, cmd))
     if check and p.returncode != 0:
         raise RuntimeError("command failed: %s\n%s" % (cmd, p.stderr or p.stdout))
     return p.stdout
@@ -44,7 +60,7 @@ def main():
     if not audio_src.exists():
         sys.exit("audio file not found: %s" % audio_src)
 
-    now = datetime.datetime.now()  # machine local time = America/Chicago
+    now = datetime.datetime.now().astimezone()  # machine local time = America/Chicago, tz-aware
     stamp = now.strftime("%Y-%m-%d-%H%M")
     title = args.title or "Daily Briefing — %s %d, %d" % (now.strftime("%B"), now.day, now.year)
     pubdate = format_datetime(now)

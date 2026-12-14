@@ -30,8 +30,12 @@ no certification needed for personal use):
 3. On the skill's Flash Briefing page → **+ Add new feed** →
    `https://mcbobbo.github.io/hermes-briefing/feed.xml` → **Save**.
    Amazon fetches and validates the feed live; the skill stays in "Development" status.
-4. Alexa app → Skills & Games → **Your Skills** (bottom, Development section) → Enable.
-5. Settings → Flash Briefings: disable the pre-built sources so only this plays.
+4. **Enable testing for the skill** (console: testing/distribution set to *test*).
+   Development skills do NOT appear in the Alexa app unless in test mode —
+   this was the gotcha that blocked setup on 2026-12-14.
+5. Alexa app → More → Skills & Games → **Your Skills** → scroll the type
+   chips right and tap the **Dev** filter tab → enable the skill.
+6. Settings → Flash Briefings: disable the pre-built sources so only this plays.
 
 The skill re-reads the feed URL on Amazon's schedule, so the daily republish
 needs no further console changes.

@@ -18,8 +18,20 @@ serves the feed; Amazon pulls it. No inbound connections to Monolith.
 python publish.py --text-file briefing.txt --audio speech.mp3
 ```
 
-## Alexa setup (one-time, in the Alexa app)
+## Alexa setup (one-time)
 
-Settings → Accessibility/News → **Flash Briefings** → add custom feed:
-`https://mcbobbo.github.io/hermes-briefing/feed.xml`
-Disable the pre-built feeds so "Alexa, start my flash briefing" plays only this.
+Alexa no longer accepts custom feed URLs directly in the app; self-hosted
+content goes through a Flash Briefing *skill* (free, no code, no backend,
+no certification needed for personal use):
+
+1. developer.amazon.com → sign in with the same Amazon account as the Echo →
+   **Create Skill** → name it (e.g. "Hermes Daily Briefing"), locale English (US).
+2. Model: **Flash Briefing** (pre-built model — no interaction model or hosting needed).
+3. On the skill's Flash Briefing page → **+ Add new feed** →
+   `https://mcbobbo.github.io/hermes-briefing/feed.xml` → **Save**.
+   Amazon fetches and validates the feed live; the skill stays in "Development" status.
+4. Alexa app → Skills & Games → **Your Skills** (bottom, Development section) → Enable.
+5. Settings → Flash Briefings: disable the pre-built sources so only this plays.
+
+The skill re-reads the feed URL on Amazon's schedule, so the daily republish
+needs no further console changes.

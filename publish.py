@@ -71,7 +71,8 @@ def main():
     if audio_src.suffix.lower() == ".mp3":
         shutil.copyfile(audio_src, audio_dst)
     else:
-        run(["ffmpeg", "-y", "-i", str(audio_src), "-codec:a", "libmp3lame", "-q:a", "4", str(audio_dst)])
+        run(["ffmpeg", "-y", "-i", str(audio_src), "-codec:a", "libmp3lame",
+             "-ar", "44100", "-ac", "2", "-b:a", "128k", str(audio_dst)])
     size = audio_dst.stat().st_size
 
     # 2. Trim old audio history
